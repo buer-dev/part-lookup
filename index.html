@@ -56,7 +56,7 @@ function render(){
  hits.slice(0,100).forEach((r,i)=>{
   const idx=r[0].toUpperCase().indexOf(up);
   const num=idx<0?esc(r[0]):esc(r[0].slice(0,idx))+'<span class="hl">'+esc(r[0].slice(idx,idx+v.length))+'</span>'+esc(r[0].slice(idx+v.length));
-  h+=`<div class="card" onclick="toggle(${i})"><div class="pnnum">${num}</div><div class="name">${esc(r[1])}</div>${r[3]?`<span class="tag">排序 ${esc(r[3])}</span>`:''} ${r[5]?`<span class="tag">线体 ${esc(r[5])}</span>`:''}<div id="d${i}" style="display:${hits.length==1?'block':'none'}"></div></div>`;
+  h+=`<div class="card" onclick="toggle(${i})"><div class="pnnum">${num}</div><div class="name">${esc(r[1])}</div>${r[3]?`<span class="tag">拣配 ${esc(r[3])}</span>`:''} ${r[5]?`<span class="tag">线体 ${esc(r[5])}</span>`:''}<div id="d${i}" style="display:${hits.length==1?'block':'none'}"></div></div>`;
  });
  if(hits.length>100)h+=`<div class="tip">只显示前 100 条，请输入更多位缩小范围</div>`;
  res.innerHTML=h;window._hits=hits;
@@ -64,14 +64,14 @@ function render(){
 }
 function fill(i){const r=window._hits[i],el=document.getElementById('d'+i);if(el.dataset.done)return;el.dataset.done=1;
  el.innerHTML=`<div class="qrbox"><div id="qr${i}"></div><div class="tip">二维码内容 · 仅零件号 ${esc(r[0])}</div></div>
- <div class="detail">零件名称：${esc(r[1])||'未录入'}<br>存储库位：${esc(r[2])||'未录入'}<br>排序库位：${esc(r[3])||'未录入'}${r[4]?'<br>规格：'+esc(r[4]):''}${r[5]?'<br>线体：'+esc(r[5]):''}${r[6]?'<br>路径：'+esc(r[6]):''}</div>
+ <div class="detail">零件名称：${esc(r[1])||'未录入'}<br>存储库位：${esc(r[2])||'未录入'}<br>拣配库位：${esc(r[3])||'未录入'}${r[4]?'<br>规格：'+esc(r[4]):''}${r[5]?'<br>线体：'+esc(r[5]):''}${r[6]?'<br>路径：'+esc(r[6]):''}</div>
  <div class="btns"><button class="btn primary" onclick="event.stopPropagation();dl(${i})">下载二维码</button><button class="btn ghost" onclick="event.stopPropagation();copyPN('${r[0]}')">复制零件号</button></div>`;
  new QRCode(document.getElementById('qr'+i),{text:r[0],width:220,height:220,correctLevel:QRCode.CorrectLevel.M});}
 function toggle(i){const el=document.getElementById('d'+i);const open=el.style.display!='none';el.style.display=open?'none':'block';if(!open)fill(i)}
 function dl(i){const r=window._hits[i];const img=document.querySelector('#qr'+i+' img'),cv=document.querySelector('#qr'+i+' canvas');
  const a=document.createElement('a');a.download=r[0]+'.png';a.href=cv?cv.toDataURL('image/png'):img.src;a.click()}
 function copyPN(p){navigator.clipboard.writeText(p).then(()=>alert('已复制 '+p))}
-function exportCSV(){const rows=[['零件号','零件名称','存储库位','排序库位','规格','线体','路径'],...DATA];
+function exportCSV(){const rows=[['零件号','零件名称','存储库位','拣配库位','规格','线体','路径'],...DATA];
  const csv='\ufeff'+rows.map(r=>r.map(c=>'"'+String(c).replace(/"/g,'""')+'"').join(',')).join('\n');
  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download='零件号清单.csv';a.click()}
 q.addEventListener('input',render);clearBtn.onclick=()=>{q.value='';render();q.focus()};render();
